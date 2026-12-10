@@ -1,0 +1,23 @@
+{
+  "name": "Flow_Transmitter",
+  "description": "Magnetic flow transmitter with a totalizer",
+  "word_order": "big",
+  "address_base": 0,
+  "registers": [
+    {"name": "Flow_Rate", "table": "input", "address": 0, "type": "float32", "units": "m3/h", "access": "R",
+     "behavior": "sine", "min": 80, "max": 120, "period_s": 120, "description": "Volumetric flow rate"},
+    {"name": "Totalizer", "table": "input", "address": 2, "type": "float32", "units": "m3", "access": "R",
+     "behavior": "expr", "expression": "0 if Totalizer_Reset else prev + Flow_Rate * dt / 3600",
+     "description": "Forward totalizer"},
+    {"name": "Process_Temperature", "table": "input", "address": 4, "type": "float32", "units": "degC", "access": "R",
+     "initial": 20, "behavior": "walk", "min": 15, "max": 25, "description": "Process temperature"},
+    {"name": "Low_Flow_Cutoff", "table": "holding", "address": 0, "type": "float32", "units": "m3/h", "access": "RW",
+     "initial": 2, "description": "Flow below this reads as empty pipe"},
+    {"name": "Damping", "table": "holding", "address": 2, "type": "uint16", "units": "s", "access": "RW",
+     "initial": 3, "description": "Output damping (stored only)"},
+    {"name": "Totalizer_Reset", "table": "coil", "address": 0, "type": "bool", "access": "RW",
+     "description": "Write 1 to clear the totalizer (write 0 to let it count again)"},
+    {"name": "Empty_Pipe", "table": "discrete", "address": 0, "type": "bool", "access": "R",
+     "behavior": "expr", "expression": "Flow_Rate < Low_Flow_Cutoff", "description": "Empty pipe or low flow"}
+  ]
+}

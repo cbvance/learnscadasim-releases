@@ -1,0 +1,15 @@
+Name,Register,Type,Scale,Units,Access,Initial,Behavior,Min,Max,Period_s,Expression,Description
+Reset_Energy,00001,bool,,,RW,0,,,,,,Write 1 to clear the energy counter (write 0 to let it count again)
+Over_Voltage,10001,bool,,,R,,expr,,,,Voltage_L1_N > 121.5,Phase A voltage above 121.5 V
+Voltage_L1_N,30001,float32,,V,R,120,walk,118,122,,,Phase A to neutral voltage
+Voltage_L2_N,30003,float32,,V,R,120,walk,118,122,,,Phase B to neutral voltage
+Voltage_L3_N,30005,float32,,V,R,120,walk,118,122,,,Phase C to neutral voltage
+Current_L1,30007,float32,,A,R,50,walk,40,60,,,Phase A current
+Current_L2,30009,float32,,A,R,50,walk,40,60,,,Phase B current
+Current_L3,30011,float32,,A,R,50,walk,40,60,,,Phase C current
+Frequency,30013,float32,,Hz,R,60,walk,59.95,60.05,,,Line frequency
+Power_Factor,30015,float32,,,R,0.95,,,,,,Total power factor
+Total_Active_Power,30017,float32,,kW,R,0,expr,,,,"(Voltage_L1_N * Current_L1 + Voltage_L2_N * Current_L2 + Voltage_L3_N * Current_L3) * Power_Factor / 1000",Total active power
+Energy_Import,30019,float32,,kWh,R,0,expr,,,,"0 if Reset_Energy else prev + Total_Active_Power * dt / 3600",Imported active energy
+CT_Primary,40001,uint16,,A,RW,100,,,,,,Current transformer primary rating
+Demand_Interval,40002,uint16,,min,RW,15,,,,,,Demand interval

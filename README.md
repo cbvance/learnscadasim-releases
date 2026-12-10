@@ -1,36 +1,51 @@
-# LearnSCADA Sim: offline Modbus TCP device simulator (Windows and Docker)
+# LearnSCADA Sim: free offline Modbus device simulator (Windows and Docker)
 
-**LearnSCADA Sim (LearnSCADASim) is a Modbus TCP device simulator that runs fully offline on Windows or in Docker
-and simulates up to 20 Modbus devices at once, each on its own port, from nothing more than their register maps.**
-It's free to download and use with no time limit: the free version is read-only, and a one-time license adds
-Modbus writes.
+**LearnSCADA Sim is a free, air-gapped Modbus TCP device simulator for Windows and Docker that runs up to 20
+simulated devices at once, each on its own port, built from nothing more than their register maps.** The free
+version is read-only with no time limit; a one-time license adds Modbus writes.
 
-Point your HMI, SCADA or test scripts at it to test screens and control logic before the real meters, drives and
-PLCs exist, or when you can't touch them. It uses the same engine and dashboard as the online
-[LearnSCADA PLC Simulator](https://learnscada.com/sim).
+It's for controls and SCADA engineers, integrators and students who need to build and test HMI and SCADA screens,
+tag paths and data flow before the real meters, drives and PLCs exist, or when they can't touch them. It uses the
+same engine and dashboard as the online [LearnSCADA PLC Simulator](https://learnscada.com/sim).
 
-- Product page, free vs licensed, FAQ: **https://learnscada.com/learnscada-sim**
-- Downloads: **[Releases](../../releases/latest)** (current version: 0.1.7, beta)
-- User guide: the PDF is in both downloads and linked from the hub page once it's running
+- Overview, free vs licensed, FAQ: **https://learnscada.com/learnscada-sim**
+- Downloads: **[Releases](../../releases/latest)** (current version 0.1.7, beta) - [changelog](CHANGELOG.md)
+- Docs: [getting started](docs/getting-started.md) - [register map format](docs/register-maps.md) -
+  [Ignition UDT export](docs/ignition-udt.md) - [FAQ](docs/faq.md)
+- Ready-made device maps: [examples/](examples/) (a VFD, a power meter, a flow transmitter, a pump station)
+- User guide (PDF): included in both downloads and linked from the hub page
 
-This repository holds the downloads and their documentation only. The simulator's source is not published here.
+LearnSCADA Sim is free to download and run but not open source: this repository holds the releases, documentation and
+example maps, not the simulator's source code.
 
 ## What it simulates
 
 - **Modbus TCP servers (slaves).** Each simulated device listens on its own TCP port. A Default device is already
-  running on port 502.
-- **Devices from their register maps.** Load a PLCSIM workbook or a CSV/JSON register map, or convert a vendor
-  manual (PDF, Excel .xlsx/.xls, Word .docx or text) into one. Conversion is best effort, so check the result.
-- **The full Modbus address range** (0-65535), up to 10,000 registers per device.
+  running on port 502; new devices get ports from 5020 up, or any port you choose.
+- **Devices from their register maps.** Load a CSV or JSON register map or a PLCSIM workbook. Or give the hub the
+  device's manual (PDF, Word `.docx`, text) or the vendor's Excel register list and it converts it, best effort.
+- **Coils, discrete inputs, input and holding registers**, addresses 0-65535, up to 10,000 registers per device,
+  types bool, int16, uint16, int32, uint32 and float32, with scaling and word order.
+- **Values that move:** registers can hold, drift, swing, ramp, count, toggle, or follow an expression over other
+  registers (a drive ramping to its speed reference, a pump cycling on tank level).
 
-It does not simulate Modbus RTU or ASCII over serial lines, and it doesn't run PLC logic: it answers as the devices'
-documented Modbus interface.
+It does **not** simulate Modbus RTU or ASCII over serial, and it doesn't run PLC logic. See the [FAQ](docs/faq.md)
+for what it does and doesn't do compared with real hardware.
 
-## Run it
+## What sets it apart
+
+- **Up to 20 devices at once** on one PC or Docker host, each on its own port, each with its own dashboard and log.
+- **Load a device from a register map or workbook**, or convert one from the device's manual.
+- **Ignition 8.1 UDT export:** every device gets a UDT generated from its map, bound to the right Modbus addresses,
+  with units and scaling, plus a How to implement PDF.
+- **Live Modbus diagnostics:** every request and response, decoded with tag names, frame bytes colored by field.
+- **Air-gapped:** no internet, no account, no activation, no phone-home. The license is a file checked offline.
+
+## Install and run
 
 Get the zip for your platform from [Releases](../../releases/latest).
 
-**Windows 10/11 (64-bit), no Docker, no install, no admin rights:**
+**Windows 10/11 (64-bit)** - no Docker, no install, no admin rights:
 
 1. Right-click `learnscadasim-0.1.7-windows-x64.zip` and choose **Extract All**.
 2. Double-click **Start LearnSCADASim.bat**. The hub opens at http://localhost:8080/.
@@ -45,37 +60,32 @@ docker load -i learnscadasim-0.1.7.tar
 docker compose up -d
 ```
 
-Then open `http://<this machine>:8080` and connect your Modbus client to `<this machine>:502`.
-`INSTALL.txt` in the bundle covers networking and options; put settings such as `LSS_PUBLIC_HOST` in a `.env` file
-next to `compose.yaml` so updates keep them.
+Then open `http://<this machine>:8080`. `INSTALL.txt` in the bundle covers networking and options; put settings such
+as `LSS_PUBLIC_HOST` in a `.env` file next to `compose.yaml` so updates keep them.
 
-**Quick check from any Modbus client**, for example [mbpoll](https://github.com/epsilonrt/mbpoll) reading ten
-holding registers (the unit ID and addresses that answer depend on the device's register map):
+## Quick start: one device, one register
 
-```bash
-mbpoll -m tcp -a 1 -r 1 -c 10 -1 <this machine>
-```
+1. Start the hub (above).
+2. Download [`examples/vfd.csv`](examples/vfd.csv). In the hub, under **Add devices**, choose it and add it. It
+   starts on port 5020 (or the next free port the hub suggests).
+3. Read its DC bus voltage and temperature (input registers 30004-30005) from any Modbus TCP client, for example
+   [mbpoll](https://github.com/epsilonrt/mbpoll):
 
-## Features
+   ```bash
+   mbpoll -m tcp -p 5020 -t 3 -r 4 -c 2 -1 <this machine>
+   ```
 
-- **Device hub in the browser** (port 8080): add, start, stop and restart devices, change ports, view logs, load
-  new workbooks. A device that crashes restarts on its own.
-- **Serving on:** the hub shows the IP addresses it answers on, so you know what to point SCADA at.
-- **Register maps from manuals:** turn a device manual or vendor register list into a simulator workbook, an
-  Ignition UDT and a "How to implement" PDF, then add the device in one click.
-- **Ignition 8.1 UDT** generated for every device from its register map.
-- **Live Modbus TCP diagnostics:** traffic from every device, decoded with tag names, with the frame bytes colored
-  by field.
-- **Traffic generator** (`modbus_traffic.py`) to keep a device busy while you watch it.
-- **Diagnostic bundle:** one button downloads versions, settings, logs and conversion details (no passwords or
-  keys) for a problem report.
-- **Offline and air-gap friendly:** no account, no activation and no phone-home.
+   You'll see about 650 (V) and about 350 (35.0 degC, stored x 10), drifting slowly.
+4. Turn on `Run_Command` (coil 1) and watch `Output_Frequency` (input register 1) ramp to 45.0 Hz. Licensed, write
+   the coil from your client; free, set it on the device's dashboard in the hub.
+
+The full walkthrough, including connecting Ignition, is in [docs/getting-started.md](docs/getting-started.md).
 
 ## Free (read-only) and licensed (read-write)
 
 | | Free | Licensed |
 |---|---|---|
-| Simulated devices, register maps, conversion, UDTs, dashboards, diagnostics | Yes | Yes |
+| Up to 20 devices, register maps, conversion, UDTs, dashboards, diagnostics | Yes | Yes |
 | Modbus reads | Yes | Yes |
 | Modbus writes | Refused (exception 01, illegal function) | Yes |
 | Time limit | None | None (perpetual) |
@@ -105,22 +115,18 @@ connect. Your data in `%LOCALAPPDATA%\LearnSCADASim` is kept.
 
 Full steps, including going back, are in `INSTALL.txt` and `README-Windows.txt`.
 
-## Downloads
-
-| File | For |
-|---|---|
-| `learnscadasim-<version>.zip` | **Linux with Docker.** The image tarball, `compose.yaml`, `INSTALL.txt`, the User Guide and Tech Note PDFs, and the traffic generator. |
-| `learnscadasim-<version>-windows-x64.zip` | **Windows 10/11 (64-bit), no Docker.** A portable folder with its own Python and the PDFs. |
-| `*.sha256` | Checksums for each zip. |
-
 ## Security
 
-There's no sign-in by default, so keep the hub on your workbench network: anyone who can reach port 8080 can add
-and delete devices. Set `LSS_LOGIN=1` to add an admin password.
+There's no sign-in by default, so keep the hub on your workbench network: anyone who can reach port 8080 can add and
+delete devices. Set `LSS_LOGIN=1` to add an admin password.
+
+## Contributing and support
+
+Register maps for more device types and bug reports are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-LearnSCADASim is proprietary software: free to download and run, not open source. See [LICENSE](LICENSE). To share
+LearnSCADA Sim is proprietary software: free to download and run, not open source. See [LICENSE](LICENSE). To share
 it, link to this repository's Releases page or to https://learnscada.com/learnscada-sim rather than re-hosting the
 downloads.
 

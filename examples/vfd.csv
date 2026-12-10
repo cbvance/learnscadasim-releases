@@ -1,0 +1,14 @@
+Name,Register,Type,Scale,Units,Access,Initial,Behavior,Min,Max,Period_s,Expression,Description
+Run_Command,00001,bool,,,RW,0,,,,,,Write 1 to run the motor and 0 to stop it
+Fault_Reset,00002,bool,,,RW,0,,,,,,Write 1 to reset a fault
+Running,10001,bool,,,R,,expr,,,,Output_Frequency > 0.5,Drive output is on
+At_Speed,10002,bool,,,R,,expr,,,,Run_Command and abs(Output_Frequency - Speed_Reference) < 0.5,Output frequency has reached the reference
+Faulted,10003,bool,,,R,0,,,,,,Drive is faulted
+Output_Frequency,30001,uint16,10,Hz,R,0,expr,,,,"min(prev + 1, Speed_Reference) if Run_Command else max(prev - 1, 0)",Output frequency (ramps 1 Hz per scan)
+Output_Current,30002,uint16,10,A,R,0,expr,,,,"max(Output_Frequency * 0.2 + noise(0.2), 0) if Output_Frequency > 0 else 0",Motor current
+Motor_Speed,30003,uint16,,rpm,R,0,expr,,,,Output_Frequency * 29.5,Estimated motor speed (4-pole motor)
+DC_Bus_Voltage,30004,uint16,,V,R,650,walk,640,660,,,DC bus voltage
+Drive_Temperature,30005,int16,10,degC,R,35,walk,30,45,,,Heatsink temperature
+Speed_Reference,40001,uint16,10,Hz,RW,45,,,,,,Speed reference
+Accel_Time,40002,uint16,10,s,RW,10,,,,,,Acceleration time (stored only)
+Decel_Time,40003,uint16,10,s,RW,10,,,,,,Deceleration time (stored only)
