@@ -1,9 +1,7 @@
 <!--
-Docker Hub overview for learnscada/learnscadasim. Paste everything below this comment into the repository's
-Overview on hub.docker.com (Docker Hub limits the overview to 25,000 characters). This page only makes sense once
-the image is pushed there: today the image ships as a tarball inside the Releases zip (docker load), and the
-compose.yaml in that zip names it learnscada/learnscadasim:<version>.
-Image name, tags and the docker run line below assume that name; change them if the Hub repository differs.
+Docker Hub overview for learnscada/learnscadasim (https://hub.docker.com/r/learnscada/learnscadasim).
+Paste everything below this comment into the repository's Overview on Docker Hub. Short description (100 chars max):
+Free, offline Modbus TCP device simulator: up to 20 devices from their register maps.
 -->
 
 # LearnSCADA Sim: free offline Modbus device simulator

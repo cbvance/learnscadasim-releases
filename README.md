@@ -9,7 +9,8 @@ tag paths and data flow before the real meters, drives and PLCs exist, or when t
 same engine and dashboard as the online [LearnSCADA PLC Simulator](https://learnscada.com/sim).
 
 - Overview, free vs licensed, FAQ: **https://learnscada.com/learnscada-sim**
-- Downloads: **[Releases](../../releases/latest)** (current version 0.1.7, beta) - [changelog](CHANGELOG.md)
+- Downloads: **[Releases](../../releases/latest)** (current version 0.1.7, beta) - [changelog](CHANGELOG.md) -
+  Docker Hub: [learnscada/learnscadasim](https://hub.docker.com/r/learnscada/learnscadasim)
 - Docs: [getting started](docs/getting-started.md) - [register map format](docs/register-maps.md) -
   [Ignition UDT export](docs/ignition-udt.md) - [FAQ](docs/faq.md)
 - Ready-made device maps: [examples/](examples/) (a VFD, a power meter, a flow transmitter, a pump station)
@@ -62,6 +63,15 @@ docker compose up -d
 
 Then open `http://<this machine>:8080`. `INSTALL.txt` in the bundle covers networking and options; put settings such
 as `LSS_PUBLIC_HOST` in a `.env` file next to `compose.yaml` so updates keep them.
+
+**Or pull it from Docker Hub** ([learnscada/learnscadasim](https://hub.docker.com/r/learnscada/learnscadasim), amd64):
+
+```bash
+docker run -d --name learnscadasim --restart unless-stopped --init   --network host --cap-drop ALL --cap-add NET_BIND_SERVICE   -v lss-data:/data -e LSS_PUBLIC_HOST=<this machine's name or IP>   learnscada/learnscadasim:0.1.7
+```
+
+Host networking lets new device ports work at once. On Docker Desktop without it, publish
+`-p 8080:8080 -p 502:502 -p 5020-5039:5020-5039` instead and keep devices in that range.
 
 ## Quick start: one device, one register
 
