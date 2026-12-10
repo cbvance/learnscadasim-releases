@@ -1,0 +1,12 @@
+Name,Table,Address,Type,Scale,Units,Access,Initial,Behavior,Min,Max,Period_s,Expression,Description
+Pump_Auto,coil,0,bool,,,RW,1,,,,,,1 = the pump follows the level setpoints; 0 = manual
+Pump_Manual_Run,coil,1,bool,,,RW,0,,,,,,Run the pump in manual
+Inlet_Valve_Open,coil,2,bool,,,RW,1,,,,,,Inlet valve command
+Pump_Running,discrete,0,bool,,,R,0,expr,,,,"(Tank_Level >= High_Setpoint or (prev and Tank_Level > Low_Setpoint)) if Pump_Auto else Pump_Manual_Run",Pump run feedback
+High_Level_Alarm,discrete,1,bool,,,R,,expr,,,,Tank_Level > 95,Tank level above 95 %
+Tank_Level,input,0,uint16,10,%,R,50,expr,,,,"clamp(prev + (0.3 if Inlet_Valve_Open else 0) - (0.5 if Pump_Running else 0), 0, 100)",Wet well level
+Discharge_Pressure,input,1,uint16,10,psi,R,0,expr,,,,"55 + noise(1) if Pump_Running else 2",Pump discharge pressure
+Pump_Starts,input,2,uint16,,,R,0,expr,,,,"prev + (1 if Pump_Running and not Pump_Was_Running else 0)",Pump start count
+Pump_Was_Running,input,3,uint16,,,R,0,expr,,,,"1 if Pump_Running else 0",Pump state on the previous scan (helper for Pump_Starts)
+High_Setpoint,holding,0,uint16,10,%,RW,80,,,,,,Pump starts at this level (auto)
+Low_Setpoint,holding,1,uint16,10,%,RW,20,,,,,,Pump stops at this level (auto)
